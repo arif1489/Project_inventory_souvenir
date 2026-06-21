@@ -1,0 +1,107 @@
+<?= $this->extend('layouts/main') ?>
+<?= $this->section('content') ?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 fw-bold text-dark">Request Barang</h2>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#historiModal">
+                <i class="fas fa-history me-1"></i> Histori Permintaan
+                <span class="badge bg-secondary ms-1"><?= count($permintaan) ?></span>
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover datatable align-middle">
+                <thead class="table-light">
+                    <tr><th>No</th><th>User</th><th>Barang yang Diminta</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Request</th><th>Status</th><th class="text-center">Aksi (Proses)</th></tr>
+                </thead>
+                <tbody>
+                    <?php $no=1; foreach($permintaan as $p): ?>
+                    <tr>
+                        <td><?= $no++ ?></td>
+                        <td><span class="badge bg-secondary"><?= $p['nama_user']??$p['id_user'] ?></span></td>
+                        <td class="fw-semibold text-primary"><?= $p['nama_barang']??$p['id_barang'] ?></td>
+                        <td><?= $p['jumlah_permintaan'] ?></td>
+                        <td><?= $p['satuan']??'pcs' ?></td>
+                        <td><?= date('d M Y', strtotime($p['tanggal_request'])) ?></td>
+                        <td><?php if($p['status']=='Menunggu'): ?><span class="badge bg-warning text-dark">Menunggu</span><?php elseif($p['status']=='Disetujui'): ?><span class="badge bg-success">Disetujui</span><?php else: ?><span class="badge bg-danger">Ditolak</span><?php endif; ?><br><small class="text-muted"><?= $p['keterangan'] ?></small></td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#adminEditModal<?= $p['id_permintaan'] ?>"><i class="fas fa-edit"></i> Edit</button>
+                            <a href="<?= base_url('permintaan/delete/'.$p['id_permintaan']) ?>" class="btn btn-sm btn-danger ms-1" onclick="return confirm('Hapus/Arsipkan log ini?')"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Edit Modals -->
+<?php foreach($permintaan as $p): ?>
+<div class="modal fade" id="adminEditModal<?= $p['id_permintaan'] ?>" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content"><form action="<?= base_url('permintaan/update/'.$p['id_permintaan']) ?>" method="post">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Edit Permintaan Barang</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body text-start">
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Pemohon</label><input type="text" class="form-control bg-light" value="<?= $p['nama_user']??$p['id_user'] ?>" readonly></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Barang yang Diminta</label><select name="id_barang" class="form-select" required><?php foreach($master_data as $md): ?><option value="<?= $md['id_barang'] ?>" <?= ($md['id_barang']==$p['id_barang'])?'selected':'' ?>>[<?= $md['kode_barang']??'' ?>] <?= $md['nama_barang'] ?></option><?php endforeach; ?></select></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Jumlah</label><input type="number" class="form-control" name="jumlah_permintaan" value="<?= $p['jumlah_permintaan'] ?>" min="1" required></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Satuan</label><select name="satuan" class="form-select" required><?php foreach(['pcs','roll','meter','box','lembar'] as $sat): ?><option value="<?= $sat ?>" <?= ($sat==$p['satuan'])?'selected':'' ?>><?= $sat ?></option><?php endforeach; ?></select></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Tanggal Request</label><input type="date" class="form-control" name="tanggal_request" value="<?= date('Y-m-d', strtotime($p['tanggal_request'])) ?>" required></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Status Keputusan</label><select name="status" class="form-select" required><option value="Menunggu" <?= ($p['status']=='Menunggu')?'selected':'' ?>>Menunggu</option><option value="Disetujui" <?= ($p['status']=='Disetujui')?'selected':'' ?>>Disetujui</option><option value="Ditolak" <?= ($p['status']=='Ditolak')?'selected':'' ?>>Ditolak</option></select></div>
+            <div class="mb-3"><label class="form-label text-dark fw-semibold">Keterangan / Alasan</label><textarea class="form-control" name="keterangan" rows="3" required><?= $p['keterangan'] ?></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button><button type="submit" class="btn btn-primary">Simpan Perubahan</button></div>
+    </form></div></div>
+</div>
+<?php endforeach; ?>
+
+<!-- Modal Histori Permintaan -->
+<div class="modal fade" id="historiModal" tabindex="-1" aria-labelledby="historiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header" style="background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%);">
+            <div><h5 class="modal-title fw-bold text-white" id="historiModalLabel"><i class="fas fa-history me-2"></i>Histori Permintaan Barang</h5><small class="text-white opacity-75">Seluruh riwayat pengajuan permintaan</small></div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-0">
+            <div class="p-3 border-bottom bg-light d-flex flex-wrap gap-2 align-items-center">
+                <span class="fw-semibold text-muted me-2"><i class="fas fa-filter me-1"></i>Filter:</span>
+                <button class="btn btn-sm btn-primary histori-filter active" data-filter="all">Semua</button>
+                <button class="btn btn-sm btn-outline-warning histori-filter" data-filter="Menunggu">Menunggu</button>
+                <button class="btn btn-sm btn-outline-success histori-filter" data-filter="Disetujui">Disetujui</button>
+                <button class="btn btn-sm btn-outline-danger histori-filter" data-filter="Ditolak">Ditolak</button>
+                <div class="ms-auto"><input type="text" class="form-control form-control-sm" id="histori-search" placeholder="Cari barang atau user..." style="width:200px;"></div>
+            </div>
+            <div class="p-3" id="histori-list">
+                <?php if(empty($permintaan)): ?>
+                <div class="text-center text-muted py-5"><i class="fas fa-inbox fa-3x mb-3 opacity-50"></i><p>Belum ada histori permintaan</p></div>
+                <?php else: foreach($permintaan as $h): ?>
+                <?php $accent = $h['status']=='Disetujui'?'#10b981':($h['status']=='Ditolak'?'#ef4444':'#f59e0b'); ?>
+                <div class="histori-item border rounded-3 p-3 mb-3 position-relative" data-status="<?= $h['status'] ?>" data-search="<?= strtolower(($h['nama_barang']??'').' '.($h['nama_user']??'')) ?>">
+                    <div style="position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:<?= $accent ?>;">&nbsp;</div>
+                    <div class="ps-2">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div><span class="fw-bold text-primary"><?= $h['nama_barang']??$h['id_barang'] ?></span><span class="text-muted ms-2">— <?= $h['jumlah_permintaan'] ?> <?= $h['satuan']??'pcs' ?></span></div>
+                            <div><?php if($h['status']=='Menunggu'): ?><span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Menunggu</span><?php elseif($h['status']=='Disetujui'): ?><span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Disetujui</span><?php else: ?><span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Ditolak</span><?php endif; ?></div>
+                        </div>
+                        <div class="mt-1 d-flex flex-wrap gap-3">
+                            <small class="text-muted"><i class="fas fa-user me-1"></i><?= $h['nama_user']??$h['id_user'] ?></small>
+                            <small class="text-muted"><i class="fas fa-calendar me-1"></i><?= date('d M Y', strtotime($h['tanggal_request'])) ?></small>
+                            <?php if($h['keterangan']): ?><small class="text-muted"><i class="fas fa-comment me-1"></i><?= htmlspecialchars($h['keterangan']) ?></small><?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+                <?php endforeach; endif; ?>
+            </div>
+        </div>
+        <div class="modal-footer border-top bg-light">
+            <small class="text-muted me-auto">Total: <strong id="histori-visible-count"><?= count($permintaan) ?></strong> entri</small>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        </div>
+    </div></div>
+</div>
+<script>
+(function(){const fb=document.querySelectorAll('.histori-filter'),si=document.getElementById('histori-search'),items=document.querySelectorAll('.histori-item'),vc=document.getElementById('histori-visible-count');function apply(){const f=(document.querySelector('.histori-filter.active')||{}).dataset?.filter||'all',q=si?si.value.toLowerCase():'';let c=0;items.forEach(i=>{const s=(f==='all'||i.dataset.status===f)&&(!q||i.dataset.search.includes(q));i.style.display=s?'':'none';if(s)c++;});if(vc)vc.textContent=c;}fb.forEach(btn=>btn.addEventListener('click',function(){fb.forEach(b=>{b.classList.remove('active','btn-primary','btn-warning','btn-success','btn-danger');b.classList.add('btn-outline-'+(b.dataset.filter==='all'?'secondary':b.dataset.filter==='Menunggu'?'warning':b.dataset.filter==='Disetujui'?'success':'danger'));});this.classList.add('active');this.classList.remove('btn-outline-secondary','btn-outline-warning','btn-outline-success','btn-outline-danger');const f=this.dataset.filter;this.classList.add(f==='all'?'btn-primary':f==='Menunggu'?'btn-warning':f==='Disetujui'?'btn-success':'btn-danger');apply();}));if(si)si.addEventListener('input',apply);})();
+</script>
+<?= $this->endSection() ?>
