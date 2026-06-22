@@ -16,7 +16,7 @@ class Supplier extends BaseController
             'title' => 'Data Supplier',
             'supplier' => $supplierModel->findAll()
         ];
-        return view('admin/supplier', $data);
+        return view('role/admin/supplier', $data);
     }
 
     public function store()

@@ -15,7 +15,7 @@ class JenisBahan extends BaseController
             'title'       => 'Jenis Bahan',
             'jenis_bahan' => $jenisBahanModel->findAll()
         ];
-        return view('admin/jenis_bahan', $data);
+        return view('role/admin/jenis_bahan', $data);
     }
 
     public function store()

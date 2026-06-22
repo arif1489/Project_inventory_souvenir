@@ -43,7 +43,7 @@ class Barang_masuk extends BaseController
                 ->findAll(),
             'histori'     => $historiModel->where('tipe_barang', 'Masuk')->orderBy('created_at', 'DESC')->findAll()
         ];
-        $view = ($isOwnerReport) ? 'owner/laporan_barang_masuk' : 'admin/barang_masuk';
+        $view = ($isOwnerReport) ? 'role/owner/laporan_barang_masuk' : 'role/admin/barang_masuk';
         return view($view, $data);
     }
 

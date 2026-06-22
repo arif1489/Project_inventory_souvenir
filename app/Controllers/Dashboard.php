@@ -67,7 +67,7 @@ class Dashboard extends BaseController
             'total_masuk'   => $masukModel->selectSum('jumlah_masuk')->first()['jumlah_masuk'] ?? 0,
             'total_keluar'  => $keluarModel->selectSum('jumlah_keluar')->first()['jumlah_keluar'] ?? 0,
             'total_user'    => $userModel->countAllResults(),
-            'permintaan_menunggu' => $permintaanModel->where('status', 'Menunggu')->countAllResults(),
+            'permintaan_menunggu' => $permintaanModel->where('status', 'Menunggu')->selectSum('jumlah_permintaan')->first()['jumlah_permintaan'] ?? 0,
             'barang' => $barangList,
             'stok_stats' => [
                 
@@ -119,9 +119,9 @@ class Dashboard extends BaseController
         ];
         $role = session()->get('role');
         $view = match($role) {
-            'admin'    => 'admin/dashboard',
-            'owner'    => 'owner/dashboard',
-            default    => 'karyawan/dashboard',
+            'admin'    => 'role/admin/dashboard',
+            'owner'    => 'role/owner/dashboard',
+            default    => 'role/karyawan/dashboard',
         };
         return view($view, $data);
     }

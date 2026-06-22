@@ -16,7 +16,7 @@ class Kategori extends BaseController
             'title' => 'Kategori Barang',
             'kategori' => $kategoriModel->findAll()
         ];
-        return view('admin/kategori_barang', $data);
+        return view('role/admin/kategori_barang', $data);
     }
 
     public function store()

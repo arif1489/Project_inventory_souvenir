@@ -41,9 +41,9 @@ class Permintaan_barang extends BaseController
         ];
         
         $view = match($role) {
-            'admin'    => 'admin/permintaan_barang',
-            'owner'    => 'owner/permintaan_barang',
-            default    => 'karyawan/permintaan_barang',
+            'admin'    => 'role/admin/permintaan_barang',
+            'owner'    => 'role/owner/permintaan_barang',
+            default    => 'role/karyawan/permintaan_barang',
         };
         return view($view, $data);
     }

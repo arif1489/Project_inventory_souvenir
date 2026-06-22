@@ -76,7 +76,7 @@ class Stok_barang extends BaseController
             'satuan_list' => array_values(array_unique(array_filter(array_column($masterModel->findAll(), 'satuan')))),
             'rekap_supplier' => $rekap_supplier
         ];
-        $view = ($isOwnerReport) ? 'owner/laporan_stok' : 'admin/stok_barang';
+        $view = ($isOwnerReport) ? 'role/owner/laporan_stok' : 'role/admin/stok_barang';
         return view($view, $data);
     }
 
@@ -276,7 +276,7 @@ class Stok_barang extends BaseController
             ->findAll();
 
         $role = session()->get('role');
-        $view = ($role == 'owner') ? 'owner/export_stok_pdf' : 'admin/export_stok_pdf';
+        $view = ($role == 'owner') ? 'role/owner/export_stok_pdf' : 'role/admin/export_stok_pdf';
         return view($view, [
             'barang'     => $barang,
             'tanggal'    => date('d F Y'),

@@ -15,7 +15,7 @@ class Warna extends BaseController
             'title' => 'Data Warna',
             'warna' => $warnaModel->findAll()
         ];
-        return view('admin/warna', $data);
+        return view('role/admin/warna', $data);
     }
 
     public function store()

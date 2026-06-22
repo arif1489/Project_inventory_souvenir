@@ -16,7 +16,7 @@ class User_souvenir extends BaseController
             'title' => 'Manajemen User',
             'users' => $userModel->findAll()
         ];
-        return view('owner/user_souvenir', $data);
+        return view('role/owner/user_souvenir', $data);
     }
 
     public function store()

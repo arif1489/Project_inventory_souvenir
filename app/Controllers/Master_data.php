@@ -36,7 +36,7 @@ class Master_data extends BaseController
             'jenis_bahan' => $jenisBahanModel->findAll(),
             'active_tab'  => session()->getFlashdata('active_tab') ?? 'produk'
         ];
-        return view('admin/master_data', $data);
+        return view('role/admin/master_data', $data);
     }
 
     public function store()

@@ -18,9 +18,9 @@ class Profile_edit extends BaseController
         ];
         $role = session()->get('role');
         $view = match($role) {
-            'owner' => 'owner/edit_profile',
-            'admin' => 'admin/edit_profile',
-            default => 'karyawan/edit_profile',
+            'owner' => 'role/owner/edit_profile',
+            'admin' => 'role/admin/edit_profile',
+            default => 'role/karyawan/edit_profile',
         };
         return view($view, $data);
     }
