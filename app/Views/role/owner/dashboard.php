@@ -72,7 +72,7 @@
     <div class="col-xl-3 col-md-6">
         <a href="<?= base_url('permintaan') ?>" class="text-decoration-none">
             <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
-                <h4>Permintaan Barang</h4>
+                <h4>Permintaan Menunggu Persetujuan</h4>
                 <h2><?= number_format($permintaan_menunggu, 0, ',', '.') ?></h2>
                 <i class="fas fa-clipboard-list stat-icon"></i>
             </div>

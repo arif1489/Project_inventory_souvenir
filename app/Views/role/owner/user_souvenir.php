@@ -35,7 +35,7 @@
                                     <?php elseif($u['role'] == 'admin'): ?>
                                         <span class="badge bg-primary rounded-pill px-3">Admin</span>
                                     <?php else: ?>
-                                        <span class="badge bg-success rounded-pill px-3">Karyawan</span>
+                                        <span class="badge bg-success rounded-pill px-3">Staff Produksi</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">

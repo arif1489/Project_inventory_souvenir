@@ -29,9 +29,11 @@ class Barang_masuk extends BaseController
             'supplier'    => $supplierModel->findAll(),
             'satuan_list' => array_values(array_unique(array_filter(array_column($masterModel->findAll(), 'satuan')))),
             'masuk'       => $masukModel
-                ->select('barang_masuk.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, supplier.nama_supplier')
+                ->select('barang_masuk.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, supplier.nama_supplier, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
                 ->join('master_data', 'master_data.id_barang = barang_masuk.id_barang', 'left')
                 ->join('supplier',    'supplier.id_supplier = barang_masuk.id_supplier', 'left')
+                ->join('warna',       'warna.id_warna = barang_masuk.id_warna', 'left')
+                ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_masuk.id_jenis_bahan', 'left')
                 ->orderBy('tgl_masuk', 'DESC')
                 ->findAll(),
             // List available stok entries for selection
@@ -317,5 +319,98 @@ class Barang_masuk extends BaseController
         }
 
         return redirect()->to('/barang_masuk')->with('success', 'Data barang masuk berhasil dihapus dan stok diperbarui');
+    }
+
+    public function exportPdf($supplier_id)
+    {
+        if (!in_array(session()->get('role'), ['admin', 'owner'])) {
+            return redirect()->back()->with('error', 'Akses ditolak');
+        }
+
+        $masukModel = new Barang_masukModel();
+        $supplierModel = new \App\Models\SupplierModel();
+
+        $query = $masukModel
+            ->select('barang_masuk.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, supplier.nama_supplier, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
+            ->join('master_data', 'master_data.id_barang = barang_masuk.id_barang', 'left')
+            ->join('supplier',    'supplier.id_supplier = barang_masuk.id_supplier', 'left')
+            ->join('warna',       'warna.id_warna = barang_masuk.id_warna', 'left')
+            ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_masuk.id_jenis_bahan', 'left')
+            ->orderBy('tgl_masuk', 'DESC');
+
+        if ($supplier_id !== 'all') {
+            $query->where('barang_masuk.id_supplier', $supplier_id);
+            $supplierName = $supplierModel->find($supplier_id)['nama_supplier'] ?? 'Unknown';
+            $title = 'Laporan Barang Masuk - Supplier: ' . $supplierName;
+        } else {
+            $title = 'Laporan Barang Masuk - Semua Supplier';
+        }
+
+        $data = [
+            'title'   => $title,
+            'masuk'   => $query->findAll(),
+            'tanggal' => date('d M Y, H:i')
+        ];
+
+        return view('role/owner/export_masuk_pdf', $data);
+    }
+
+    public function exportExcel($supplier_id)
+    {
+        if (!in_array(session()->get('role'), ['admin', 'owner'])) {
+            return redirect()->back()->with('error', 'Akses ditolak');
+        }
+
+        $masukModel = new Barang_masukModel();
+        $supplierModel = new \App\Models\SupplierModel();
+
+        $query = $masukModel
+            ->select('barang_masuk.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, supplier.nama_supplier, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
+            ->join('master_data', 'master_data.id_barang = barang_masuk.id_barang', 'left')
+            ->join('supplier',    'supplier.id_supplier = barang_masuk.id_supplier', 'left')
+            ->join('warna',       'warna.id_warna = barang_masuk.id_warna', 'left')
+            ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_masuk.id_jenis_bahan', 'left')
+            ->orderBy('tgl_masuk', 'DESC');
+
+        if ($supplier_id !== 'all') {
+            $query->where('barang_masuk.id_supplier', $supplier_id);
+            $supplierName = $supplierModel->find($supplier_id)['nama_supplier'] ?? 'Unknown';
+            $filename = 'Barang_Masuk_' . str_replace(' ', '_', $supplierName) . '_' . date('d-m-Y') . '.csv';
+        } else {
+            $filename = 'Barang_Masuk_Semua_Supplier_' . date('d-m-Y') . '.csv';
+        }
+
+        $data = $query->findAll();
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        // BOM for Excel UTF-8 compliance
+        fputs($output, "\xEF\xBB\xBF");
+
+        // CSV Header
+        fputcsv($output, ['No', 'Tanggal Masuk', 'Kode Barang', 'Nama Barang', 'Warna', 'Bahan', 'Jumlah', 'Satuan', 'Supplier'], ';');
+
+        $no = 1;
+        foreach ($data as $row) {
+            $bahan = ($row['nama_bahan'] ?? '') . (!empty($row['warna_bahan']) ? ' [' . $row['warna_bahan'] . ']' : '');
+            fputcsv($output, [
+                $no++,
+                date('d/m/Y', strtotime($row['tgl_masuk'])),
+                $row['kode_produk'] ?? '-',
+                $row['nama_barang'] ?? '-',
+                $row['nama_warna'] ?? '-',
+                $bahan ?: '-',
+                $row['jumlah_masuk'],
+                $row['satuan'] ?? 'pcs',
+                $row['nama_supplier'] ?? '-'
+            ], ';');
+        }
+
+        fclose($output);
+        exit;
     }
 }

@@ -199,8 +199,10 @@ class Stok_barang extends BaseController
             return redirect()->back()->with('error', 'Akses ditolak');
         }
 
+        $filter = $this->request->getGet('filter');
+
         $stokModel = new Stok_barangModel();
-        $data = $stokModel
+        $query = $stokModel
             ->select('master_data.kode_barang AS kode_produk,
                       master_data.nama_barang,
                       kategori_barang.nama_kategori,
@@ -214,10 +216,23 @@ class Stok_barang extends BaseController
             ->join('kategori_barang', 'kategori_barang.id_kategori = master_data.id_kategori',   'left')
             ->join('warna',           'warna.id_warna = stok_barang.id_warna',                   'left')
             ->join('jenis_bahan',     'jenis_bahan.id_jenis_bahan = stok_barang.id_jenis_bahan', 'left')
-            ->orderBy('master_data.nama_barang', 'ASC')
-            ->findAll();
+            ->orderBy('master_data.nama_barang', 'ASC');
 
-        $filename = 'Stok_Barang_' . date('d-m-Y') . '.csv';
+        if ($filter === 'menipis') {
+            $query->where('stok_barang.jumlah_stok <=', 10);
+        } elseif ($filter === 'aman') {
+            $query->where('stok_barang.jumlah_stok >', 10);
+        }
+
+        $data = $query->findAll();
+
+        $titleSuffix = '';
+        if ($filter === 'menipis') {
+            $titleSuffix = '_Menipis';
+        } elseif ($filter === 'aman') {
+            $titleSuffix = '_Aman';
+        }
+        $filename = 'Stok_Barang' . $titleSuffix . '_' . date('d-m-Y') . '.csv';
 
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -257,8 +272,10 @@ class Stok_barang extends BaseController
             return redirect()->back()->with('error', 'Akses ditolak');
         }
 
+        $filter = $this->request->getGet('filter');
+
         $stokModel = new Stok_barangModel();
-        $barang = $stokModel
+        $query = $stokModel
             ->select('master_data.kode_barang AS kode_produk,
                       master_data.nama_barang,
                       kategori_barang.nama_kategori,
@@ -272,14 +289,29 @@ class Stok_barang extends BaseController
             ->join('kategori_barang', 'kategori_barang.id_kategori = master_data.id_kategori',   'left')
             ->join('warna',           'warna.id_warna = stok_barang.id_warna',                   'left')
             ->join('jenis_bahan',     'jenis_bahan.id_jenis_bahan = stok_barang.id_jenis_bahan', 'left')
-            ->orderBy('master_data.nama_barang', 'ASC')
-            ->findAll();
+            ->orderBy('master_data.nama_barang', 'ASC');
+
+        if ($filter === 'menipis') {
+            $query->where('stok_barang.jumlah_stok <=', 10);
+        } elseif ($filter === 'aman') {
+            $query->where('stok_barang.jumlah_stok >', 10);
+        }
+
+        $barang = $query->findAll();
+
+        $title = 'Laporan Data Stok Barang';
+        if ($filter === 'menipis') {
+            $title = 'Laporan Data Stok Barang Menipis';
+        } elseif ($filter === 'aman') {
+            $title = 'Laporan Data Stok Barang Aman';
+        }
 
         $role = session()->get('role');
         $view = ($role == 'owner') ? 'role/owner/export_stok_pdf' : 'role/admin/export_stok_pdf';
         return view($view, [
             'barang'     => $barang,
             'tanggal'    => date('d F Y'),
+            'title'      => $title,
         ]);
     }
 }

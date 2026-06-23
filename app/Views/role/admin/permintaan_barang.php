@@ -3,6 +3,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="h3 fw-bold text-dark">Request Barang</h2>
 </div>
+
 <div class="card">
     <div class="card-body">
         <div class="d-flex justify-content-end mb-3">
@@ -14,14 +15,20 @@
         <div class="table-responsive">
             <table class="table table-striped table-hover datatable align-middle">
                 <thead class="table-light">
-                    <tr><th>No</th><th>User</th><th>Barang yang Diminta</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Request</th><th>Status</th><th class="text-center">Aksi (Proses)</th></tr>
+                    <tr><th>No</th><th>User</th><th>Barang yang Diminta</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Request</th><th>Status</th><th class="text-center">Aksi (Proses)</th></tr>
                 </thead>
                 <tbody>
                     <?php $no=1; foreach($permintaan as $p): ?>
                     <tr>
                         <td><?= $no++ ?></td>
                         <td><span class="badge bg-secondary"><?= $p['nama_user']??$p['id_user'] ?></span></td>
-                        <td class="fw-semibold text-primary"><?= $p['nama_barang']??$p['id_barang'] ?></td>
+                        <td class="fw-semibold text-primary">
+                            <?= $p['nama_barang']??$p['id_barang'] ?>
+                            <?php if(!empty($p['nama_bahan'])): ?>
+                                <br><small class="text-muted">Bahan: <?= $p['nama_bahan'] ?><?= !empty($p['warna_bahan']) ? ' ['.$p['warna_bahan'].']' : '' ?></small>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $p['nama_warna'] ?? '-' ?></td>
                         <td><?= $p['jumlah_permintaan'] ?></td>
                         <td><?= $p['satuan']??'pcs' ?></td>
                         <td><?= date('d M Y', strtotime($p['tanggal_request'])) ?></td>
@@ -45,9 +52,22 @@
         <div class="modal-header"><h5 class="modal-title fw-bold">Edit Permintaan Barang</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body text-start">
             <div class="mb-3"><label class="form-label text-dark fw-semibold">Pemohon</label><input type="text" class="form-control bg-light" value="<?= $p['nama_user']??$p['id_user'] ?>" readonly></div>
-            <div class="mb-3"><label class="form-label text-dark fw-semibold">Barang yang Diminta</label><select name="id_barang" class="form-select" required><?php foreach($master_data as $md): ?><option value="<?= $md['id_barang'] ?>" <?= ($md['id_barang']==$p['id_barang'])?'selected':'' ?>>[<?= $md['kode_barang']??'' ?>] <?= $md['nama_barang'] ?></option><?php endforeach; ?></select></div>
+            <div class="mb-3">
+                <label class="form-label text-dark fw-semibold">Pilih Stok Barang Gudang</label>
+                <select name="kunci_stok" class="form-select" required>
+                    <option value="">Pilih Entri Stok Gudang...</option>
+                    <?php foreach($barang as $b): ?>
+                        <?php 
+                        $val = $b['id_stok'].'|'.$b['id_barang'].'|'.$b['id_warna'].'|'.$b['id_jenis_bahan'];
+                        $selected = ($b['id_barang'] == $p['id_barang'] && $b['id_warna'] == $p['id_warna'] && $b['id_jenis_bahan'] == $p['id_jenis_bahan']) ? 'selected' : '';
+                        if ($b['jumlah_stok'] > 0 || $selected):
+                        ?>
+                            <option value="<?= $val ?>" <?= $selected ?>>[<?= $b['kode_produk'] ?? '' ?>] <?= $b['nama_barang'] ?><?= !empty($b['nama_warna']) ? ' warna '.$b['nama_warna'] : '' ?><?= !empty($b['nama_bahan']) ? ' (Bahan: '.$b['nama_bahan'].(!empty($b['warna_bahan']) ? ' ['.$b['warna_bahan'].']' : '').')' : '' ?> (Stok: <?= $b['jumlah_stok'] ?>)</option>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <div class="mb-3"><label class="form-label text-dark fw-semibold">Jumlah</label><input type="number" class="form-control" name="jumlah_permintaan" value="<?= $p['jumlah_permintaan'] ?>" min="1" required></div>
-            <div class="mb-3"><label class="form-label text-dark fw-semibold">Satuan</label><select name="satuan" class="form-select" required><?php foreach(['pcs','roll','meter','box','lembar'] as $sat): ?><option value="<?= $sat ?>" <?= ($sat==$p['satuan'])?'selected':'' ?>><?= $sat ?></option><?php endforeach; ?></select></div>
             <div class="mb-3"><label class="form-label text-dark fw-semibold">Tanggal Request</label><input type="date" class="form-control" name="tanggal_request" value="<?= date('Y-m-d', strtotime($p['tanggal_request'])) ?>" required></div>
             <div class="mb-3"><label class="form-label text-dark fw-semibold">Status Keputusan</label><select name="status" class="form-select" required><option value="Menunggu" <?= ($p['status']=='Menunggu')?'selected':'' ?>>Menunggu</option><option value="Disetujui" <?= ($p['status']=='Disetujui')?'selected':'' ?>>Disetujui</option><option value="Ditolak" <?= ($p['status']=='Ditolak')?'selected':'' ?>>Ditolak</option></select></div>
             <div class="mb-3"><label class="form-label text-dark fw-semibold">Keterangan / Alasan</label><textarea class="form-control" name="keterangan" rows="3" required><?= $p['keterangan'] ?></textarea></div>
@@ -78,11 +98,16 @@
                 <div class="text-center text-muted py-5"><i class="fas fa-inbox fa-3x mb-3 opacity-50"></i><p>Belum ada histori permintaan</p></div>
                 <?php else: foreach($permintaan as $h): ?>
                 <?php $accent = $h['status']=='Disetujui'?'#10b981':($h['status']=='Ditolak'?'#ef4444':'#f59e0b'); ?>
-                <div class="histori-item border rounded-3 p-3 mb-3 position-relative" data-status="<?= $h['status'] ?>" data-search="<?= strtolower(($h['nama_barang']??'').' '.($h['nama_user']??'')) ?>">
+                <div class="histori-item border rounded-3 p-3 mb-3 position-relative" data-status="<?= $h['status'] ?>" data-search="<?= strtolower(($h['nama_barang']??'').' '.($h['nama_warna']??'').' '.($h['nama_bahan']??'').' '.($h['nama_user']??'')) ?>">
                     <div style="position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:<?= $accent ?>;">&nbsp;</div>
                     <div class="ps-2">
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                            <div><span class="fw-bold text-primary"><?= $h['nama_barang']??$h['id_barang'] ?></span><span class="text-muted ms-2">— <?= $h['jumlah_permintaan'] ?> <?= $h['satuan']??'pcs' ?></span></div>
+                            <div>
+                                <span class="fw-bold text-primary"><?= $h['nama_barang']??$h['id_barang'] ?></span>
+                                <?php if(!empty($h['nama_warna'])): ?><span class="badge bg-secondary ms-1">Warna: <?= $h['nama_warna'] ?></span><?php endif; ?>
+                                <?php if(!empty($h['nama_bahan'])): ?><span class="badge bg-info text-dark ms-1">Bahan: <?= $h['nama_bahan'] ?><?= !empty($h['warna_bahan']) ? ' ['.$h['warna_bahan'].']' : '' ?></span><?php endif; ?>
+                                <span class="text-muted ms-2">— <?= $h['jumlah_permintaan'] ?> <?= $h['satuan']??'pcs' ?></span>
+                            </div>
                             <div><?php if($h['status']=='Menunggu'): ?><span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Menunggu</span><?php elseif($h['status']=='Disetujui'): ?><span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Disetujui</span><?php else: ?><span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Ditolak</span><?php endif; ?></div>
                         </div>
                         <div class="mt-1 d-flex flex-wrap gap-3">

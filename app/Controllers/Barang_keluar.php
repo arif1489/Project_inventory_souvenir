@@ -17,6 +17,7 @@ class Barang_keluar extends BaseController
         $keluarModel    = new Barang_keluarModel();
         $masterModel    = new Master_dataModel();
         $stokModel      = new Stok_barangModel();
+        $supplierModel  = new \App\Models\SupplierModel();
         $isOwnerReport = session()->get('role') == 'owner';
 
         $historiModel  = new \App\Models\HistoriModel();
@@ -25,11 +26,13 @@ class Barang_keluar extends BaseController
             'title'       => $isOwnerReport ? 'Laporan Barang Keluar' : 'Barang Keluar',
             'is_report'    => $isOwnerReport,
             'satuan_list' => array_values(array_unique(array_filter(array_column($masterModel->findAll(), 'satuan')))),
+            'supplier'    => $supplierModel->findAll(),
             'keluar'      => $keluarModel
-                ->select('barang_keluar.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
+                ->select('barang_keluar.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan, supplier.nama_supplier')
                 ->join('master_data', 'master_data.id_barang = barang_keluar.id_barang',           'left')
                 ->join('warna',       'warna.id_warna = barang_keluar.id_warna',                   'left')
                 ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_keluar.id_jenis_bahan', 'left')
+                ->join('supplier',    'supplier.id_supplier = barang_keluar.id_supplier',          'left')
                 ->orderBy('tgl_keluar', 'DESC')
                 ->findAll(),
             // List available stok entries for selection (exclude stock <= 0 for catat)
@@ -353,5 +356,98 @@ class Barang_keluar extends BaseController
         }
 
         return redirect()->to('/barang_keluar')->with('success', 'Data barang keluar berhasil dihapus dan stok diperbarui');
+    }
+
+    public function exportPdf($supplier_id)
+    {
+        if (!in_array(session()->get('role'), ['admin', 'owner'])) {
+            return redirect()->back()->with('error', 'Akses ditolak');
+        }
+
+        $keluarModel = new Barang_keluarModel();
+        $supplierModel = new \App\Models\SupplierModel();
+
+        $query = $keluarModel
+            ->select('barang_keluar.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan, supplier.nama_supplier')
+            ->join('master_data', 'master_data.id_barang = barang_keluar.id_barang',           'left')
+            ->join('warna',       'warna.id_warna = barang_keluar.id_warna',                   'left')
+            ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_keluar.id_jenis_bahan', 'left')
+            ->join('supplier',    'supplier.id_supplier = barang_keluar.id_supplier',          'left')
+            ->orderBy('tgl_keluar', 'DESC');
+
+        if ($supplier_id !== 'all') {
+            $query->where('barang_keluar.id_supplier', $supplier_id);
+            $supplierName = $supplierModel->find($supplier_id)['nama_supplier'] ?? 'Unknown';
+            $title = 'Laporan Barang Keluar - Supplier: ' . $supplierName;
+        } else {
+            $title = 'Laporan Barang Keluar - Semua Supplier';
+        }
+
+        $data = [
+            'title'   => $title,
+            'keluar'  => $query->findAll(),
+            'tanggal' => date('d M Y, H:i')
+        ];
+
+        return view('role/owner/export_keluar_pdf', $data);
+    }
+
+    public function exportExcel($supplier_id)
+    {
+        if (!in_array(session()->get('role'), ['admin', 'owner'])) {
+            return redirect()->back()->with('error', 'Akses ditolak');
+        }
+
+        $keluarModel = new Barang_keluarModel();
+        $supplierModel = new \App\Models\SupplierModel();
+
+        $query = $keluarModel
+            ->select('barang_keluar.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan, supplier.nama_supplier')
+            ->join('master_data', 'master_data.id_barang = barang_keluar.id_barang',           'left')
+            ->join('warna',       'warna.id_warna = barang_keluar.id_warna',                   'left')
+            ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = barang_keluar.id_jenis_bahan', 'left')
+            ->join('supplier',    'supplier.id_supplier = barang_keluar.id_supplier',          'left')
+            ->orderBy('tgl_keluar', 'DESC');
+
+        if ($supplier_id !== 'all') {
+            $query->where('barang_keluar.id_supplier', $supplier_id);
+            $supplierName = $supplierModel->find($supplier_id)['nama_supplier'] ?? 'Unknown';
+            $filename = 'Barang_Keluar_' . str_replace(' ', '_', $supplierName) . '_' . date('d-m-Y') . '.csv';
+        } else {
+            $filename = 'Barang_Keluar_Semua_Supplier_' . date('d-m-Y') . '.csv';
+        }
+
+        $data = $query->findAll();
+
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        // BOM for Excel UTF-8 compliance
+        fputs($output, "\xEF\xBB\xBF");
+
+        // CSV Header
+        fputcsv($output, ['No', 'Tanggal Keluar', 'Kode Barang', 'Nama Barang', 'Warna', 'Bahan', 'Jumlah', 'Satuan', 'Supplier'], ';');
+
+        $no = 1;
+        foreach ($data as $row) {
+            $bahan = ($row['nama_bahan'] ?? '') . (!empty($row['warna_bahan']) ? ' [' . $row['warna_bahan'] . ']' : '');
+            fputcsv($output, [
+                $no++,
+                date('d/m/Y', strtotime($row['tgl_keluar'])),
+                $row['kode_produk'] ?? '-',
+                $row['nama_barang'] ?? '-',
+                $row['nama_warna'] ?? '-',
+                $bahan ?: '-',
+                $row['jumlah_keluar'],
+                $row['satuan'] ?? 'pcs',
+                $row['nama_supplier'] ?? '-'
+            ], ';');
+        }
+
+        fclose($output);
+        exit;
     }
 }

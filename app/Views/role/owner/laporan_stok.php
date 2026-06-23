@@ -10,8 +10,8 @@
         <div class="dropdown">
             <button class="btn btn-custom btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="fas fa-file-export me-1"></i> Export</button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                <li><a class="dropdown-item" href="<?= base_url('barang/export-excel') ?>"><i class="fas fa-file-excel me-2 text-success"></i> Export ke Excel (.csv)</a></li>
-                <li><a class="dropdown-item" href="<?= base_url('barang/export-pdf') ?>" target="_blank"><i class="fas fa-file-pdf me-2 text-danger"></i> Export ke PDF (Print)</a></li>
+                <li><a class="dropdown-item" id="btn-export-excel" href="<?= base_url('barang/export-excel') ?>"><i class="fas fa-file-excel me-2 text-success"></i> Export ke Excel (.csv)</a></li>
+                <li><a class="dropdown-item" id="btn-export-pdf" href="<?= base_url('barang/export-pdf') ?>" target="_blank"><i class="fas fa-file-pdf me-2 text-danger"></i> Export ke PDF (Print)</a></li>
             </ul>
         </div>
     </div>
@@ -60,9 +60,33 @@ $(document).ready(function() {
     const nowStr = new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
     const dtStok = $('#tabel-detail-stok').DataTable({ order:[[2,'asc']], dom:"<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>", buttons:[{extend:'excelHtml5',className:'d-none',title:'Laporan Stok Barang - CV Souvenir Indonesia',filename:'Stok_Barang_'+nowStr,exportOptions:{columns:[0,1,2,3,4,5,6,7]}},{extend:'pdfHtml5',className:'d-none',title:'Laporan Stok Barang - CV Souvenir Indonesia',filename:'Stok_Barang_'+nowStr,orientation:'landscape',pageSize:'A4',exportOptions:{columns:[0,1,2,3,4,5,6,7]}}] });
     
+    const baseExcelUrl = "<?= base_url('barang/export-excel') ?>";
+    const basePdfUrl = "<?= base_url('barang/export-pdf') ?>";
+    
     let cf='all'; const cc=document.getElementById('cards-container');
     $.fn.dataTable.ext.search.push(function(s,d,di){if(s.nTable.id!=='tabel-detail-stok') return true; const stok=parseInt($(s.aoData[di].nTr).attr('data-stok'))||0; if(cf==='menipis') return stok<=10; if(cf==='aman') return stok>10; return true;});
-    function applyFilter(ft,ac){document.querySelectorAll('.clickable-card').forEach(c=>c.classList.remove('card-active'));if(cf===ft){cf='all';if(cc) cc.classList.remove('cards-filtering');}else{cf=ft;if(ac) ac.classList.add('card-active');if(cc) cc.classList.add('cards-filtering');}dtStok.draw();}
+    function applyFilter(ft,ac){
+        document.querySelectorAll('.clickable-card').forEach(c=>c.classList.remove('card-active'));
+        if(cf===ft){
+            cf='all';
+            if(cc) cc.classList.remove('cards-filtering');
+        }else{
+            cf=ft;
+            if(ac) ac.classList.add('card-active');
+            if(cc) cc.classList.add('cards-filtering');
+        }
+        dtStok.draw();
+        
+        // Update export URLs
+        const excelBtn = document.getElementById('btn-export-excel');
+        const pdfBtn = document.getElementById('btn-export-pdf');
+        if (excelBtn) {
+            excelBtn.href = cf === 'all' ? baseExcelUrl : baseExcelUrl + '?filter=' + cf;
+        }
+        if (pdfBtn) {
+            pdfBtn.href = cf === 'all' ? basePdfUrl : basePdfUrl + '?filter=' + cf;
+        }
+    }
     const cm=document.getElementById('card-menipis'),ca=document.getElementById('card-aman'),cu=document.getElementById('card-total-unit'),cv=document.getElementById('card-total-varian');
     if(cm) cm.addEventListener('click',()=>applyFilter('menipis',cm)); if(ca) ca.addEventListener('click',()=>applyFilter('aman',ca)); if(cu) cu.addEventListener('click',()=>applyFilter('all',null)); if(cv) cv.addEventListener('click',()=>applyFilter('all',null));
     

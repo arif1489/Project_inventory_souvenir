@@ -67,7 +67,7 @@ class Dashboard extends BaseController
             'total_masuk'   => $masukModel->selectSum('jumlah_masuk')->first()['jumlah_masuk'] ?? 0,
             'total_keluar'  => $keluarModel->selectSum('jumlah_keluar')->first()['jumlah_keluar'] ?? 0,
             'total_user'    => $userModel->countAllResults(),
-            'permintaan_menunggu' => $permintaanModel->where('status', 'Menunggu')->selectSum('jumlah_permintaan')->first()['jumlah_permintaan'] ?? 0,
+            'permintaan_menunggu' => $permintaanModel->where('status', 'Menunggu')->countAllResults(),
             'barang' => $barangList,
             'stok_stats' => [
                 
@@ -111,6 +111,8 @@ class Dashboard extends BaseController
             'total_permintaan_karyawan' => $permintaanModel->where('id_user', session()->get('id_user'))->countAllResults(),
             'permintaan_menunggu_karyawan' => $permintaanModel->where('id_user', session()->get('id_user'))->where('status', 'Menunggu')->countAllResults(),
             'permintaan_disetujui_karyawan' => $permintaanModel->where('id_user', session()->get('id_user'))->where('status', 'Disetujui')->countAllResults(),
+            'permintaan_ditolak_karyawan' => $permintaanModel->where('id_user', session()->get('id_user'))->where('status', 'Ditolak')->countAllResults(),
+            'total_qty_permintaan_karyawan' => $permintaanModel->where('id_user', session()->get('id_user'))->selectSum('jumlah_permintaan')->first()['jumlah_permintaan'] ?? 0,
             'recent_permintaan_karyawan' => $permintaanModel->select('permintaan_barang.*, master_data.nama_barang')
                                                              ->join('master_data', 'master_data.id_barang = permintaan_barang.id_barang', 'left')
                                                              ->where('permintaan_barang.id_user', session()->get('id_user'))

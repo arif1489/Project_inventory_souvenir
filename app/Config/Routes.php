@@ -43,12 +43,16 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('barang_masuk/store', 'Barang_masuk::store');
     $routes->post('barang_masuk/update/(:segment)', 'Barang_masuk::update/$1');
     $routes->get('barang_masuk/delete/(:segment)', 'Barang_masuk::delete/$1');
+    $routes->get('barang_masuk/export/pdf/(:segment)', 'Barang_masuk::exportPdf/$1');
+    $routes->get('barang_masuk/export/excel/(:segment)', 'Barang_masuk::exportExcel/$1');
 
     // Barang Keluar
     $routes->get('barang_keluar', 'Barang_keluar::index');
     $routes->post('barang_keluar/store', 'Barang_keluar::store');
     $routes->post('barang_keluar/update/(:segment)', 'Barang_keluar::update/$1');
     $routes->get('barang_keluar/delete/(:segment)', 'Barang_keluar::delete/$1');
+    $routes->get('barang_keluar/export/pdf/(:segment)', 'Barang_keluar::exportPdf/$1');
+    $routes->get('barang_keluar/export/excel/(:segment)', 'Barang_keluar::exportExcel/$1');
 
 
 

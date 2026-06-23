@@ -38,6 +38,24 @@
             </div>
         </a>
     </div>
+    <div class="col-xl-3 col-md-6">
+        <a href="<?= base_url('permintaan') ?>" class="text-decoration-none">
+            <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                <h4>Total Qty Diminta</h4>
+                <h2><?= number_format($total_qty_permintaan_karyawan, 0, ',', '.') ?></h2>
+                <i class="fas fa-clipboard-list stat-icon"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <a href="<?= base_url('permintaan') ?>" class="text-decoration-none">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
+                <h4>Permintaan Ditolak</h4>
+                <h2><?= number_format($permintaan_ditolak_karyawan, 0, ',', '.') ?></h2>
+                <i class="fas fa-times-circle stat-icon"></i>
+            </div>
+        </a>
+    </div>
 </div>
 
 <!-- Histori Permintaan Terbaru -->

@@ -11,15 +11,31 @@
 <div class="card">
     <div class="card-body">
         <div class="d-flex justify-content-end mb-3">
-            <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#historiModal">
-                <i class="fas fa-history me-1"></i> Histori Barang Keluar
-                <span class="badge bg-secondary ms-1"><?= isset($histori) ? count($histori) : 0 ?></span>
-            </button>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-file-export me-1"></i> Export Laporan Barang Keluar
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><h6 class="dropdown-header text-primary fw-bold"><i class="far fa-file-pdf me-1 text-danger"></i>Export PDF (Per Supplier)</h6></li>
+                    <?php if(isset($supplier) && !empty($supplier)): foreach($supplier as $s): ?>
+                        <li><a class="dropdown-item py-2" href="<?= base_url('barang_keluar/export/pdf/' . $s['id_supplier']) ?>" target="_blank"><i class="fas fa-print me-2 text-muted"></i><?= htmlspecialchars($s['nama_supplier']) ?></a></li>
+                    <?php endforeach; endif; ?>
+                    <li><a class="dropdown-item py-2 border-top text-primary fw-semibold" href="<?= base_url('barang_keluar/export/pdf/all') ?>" target="_blank"><i class="fas fa-globe me-2"></i>Semua Supplier</a></li>
+                    
+                    <li><hr class="dropdown-divider"></li>
+                    
+                    <li><h6 class="dropdown-header text-success fw-bold"><i class="far fa-file-excel me-1 text-success"></i>Export Excel (Per Supplier)</h6></li>
+                    <?php if(isset($supplier) && !empty($supplier)): foreach($supplier as $s): ?>
+                        <li><a class="dropdown-item py-2" href="<?= base_url('barang_keluar/export/excel/' . $s['id_supplier']) ?>"><i class="fas fa-file-download me-2 text-muted"></i><?= htmlspecialchars($s['nama_supplier']) ?></a></li>
+                    <?php endforeach; endif; ?>
+                    <li><a class="dropdown-item py-2 border-top text-success fw-semibold" href="<?= base_url('barang_keluar/export/excel/all') ?>"><i class="fas fa-file-csv me-2"></i>Semua Supplier</a></li>
+                </ul>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="table table-striped table-hover datatable align-middle">
                 <thead class="table-light">
-                    <tr><th>No</th><th>Kode/Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th class="text-center">Aksi</th></tr>
+                    <tr><th>No</th><th>Kode/Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th>Supplier</th><th class="text-center">Aksi</th></tr>
                 </thead>
                 <tbody>
                     <?php $no = 1; foreach($keluar as $k): ?>
@@ -33,6 +49,7 @@
                         <td><span class="badge bg-warning text-dark fs-6"><?= $k['jumlah_keluar'] ?></span></td>
                         <td><?= $k['satuan'] ?? 'pcs' ?></td>
                         <td><?= date('d M Y', strtotime($k['tgl_keluar'])) ?></td>
+                        <td><?= htmlspecialchars($k['nama_supplier'] ?? '-') ?></td>
                         <td class="text-center">
                             <button class="btn btn-warning btn-sm btn-custom text-white" data-bs-toggle="modal" data-bs-target="#editModal<?= $k['id_keluar'] ?>"><i class="fas fa-edit"></i></button>
                             <a href="<?= base_url('barang_keluar/delete/' . $k['id_keluar']) ?>" class="btn btn-danger btn-sm btn-custom" onclick="return confirm('Apakah Anda yakin ingin menghapus data barang keluar ini? Tindakan ini akan mengembalikan stok.')"><i class="fas fa-trash"></i></a>
@@ -121,63 +138,6 @@
     </div></div>
 </div>
 
-<!-- Modal Histori Barang Keluar -->
-<?php if(isset($histori) && !empty($histori)): ?>
-<div class="modal fade" id="historiModal" tabindex="-1" aria-labelledby="historiModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-                <div><h5 class="modal-title fw-bold text-white" id="historiModalLabel"><i class="fas fa-history me-2"></i>Histori Barang Keluar</h5><small class="text-white opacity-75">Seluruh riwayat transaksi & koreksi barang keluar</small></div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-0">
-                <div class="p-3 border-bottom bg-light d-flex flex-wrap gap-2 align-items-center">
-                    <span class="fw-semibold text-muted me-2"><i class="fas fa-filter me-1"></i>Filter Aksi:</span>
-                    <button class="btn btn-sm btn-primary histori-filter active" data-filter="all">Semua</button>
-                    <button class="btn btn-sm btn-outline-success histori-filter" data-filter="Tambah">Tambah</button>
-                    <button class="btn btn-sm btn-outline-warning histori-filter" data-filter="Edit">Edit</button>
-                    <button class="btn btn-sm btn-outline-danger histori-filter" data-filter="Hapus">Hapus</button>
-                    <div class="ms-auto"><input type="text" class="form-control form-control-sm" id="histori-search" placeholder="Cari aktivitas..." style="width:200px;"></div>
-                </div>
-                <div class="p-3" id="histori-list">
-                    <?php foreach($histori as $h): ?>
-                    <?php $accent = $h['aksi']=='Tambah' ? '#10b981' : ($h['aksi']=='Edit' ? '#f59e0b' : '#ef4444'); $bc = $h['aksi']=='Tambah' ? 'bg-success' : ($h['aksi']=='Edit' ? 'bg-warning text-dark' : 'bg-danger'); ?>
-                    <div class="histori-item border rounded-3 p-3 mb-3 position-relative" data-status="<?= $h['aksi'] ?>" data-search="<?= strtolower(htmlspecialchars($h['detail'] . ' ' . $h['nama_user'])) ?>">
-                        <div style="position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:<?= $accent ?>;">&nbsp;</div>
-                        <div class="ps-2">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                <div class="fw-bold text-dark" style="max-width:80%;"><?= htmlspecialchars($h['detail']) ?></div>
-                                <span class="badge <?= $bc ?>"><i class="fas fa-tag me-1"></i><?= $h['aksi'] ?></span>
-                            </div>
-                            <div class="mt-2 d-flex flex-wrap gap-3">
-                                <small class="text-muted"><i class="fas fa-user me-1"></i><?= htmlspecialchars($h['nama_user']) ?></small>
-                                <small class="text-muted"><i class="fas fa-calendar me-1"></i><?= date('d M Y, H:i', strtotime($h['created_at'])) ?></small>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <div class="modal-footer border-top bg-light">
-                <small class="text-muted me-auto">Total: <strong id="histori-visible-count"><?= count($histori) ?></strong> entri</small>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
-            </div>
-        </div>
-    </div>
-</div>
-<?php else: ?>
-<div class="modal fade" id="historiModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog"><div class="modal-content">
-        <div class="modal-header" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-            <h5 class="modal-title fw-bold text-white"><i class="fas fa-history me-2"></i>Histori Barang Keluar</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body text-center text-muted py-5"><i class="fas fa-inbox fa-3x mb-3 opacity-50"></i><p>Belum ada histori aktivitas</p></div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button></div>
-    </div></div>
-</div>
-<?php endif; ?>
-
 <script>
 function toggleAddCustomSatuan(selectElement, prefix) {
     const d = document.getElementById(prefix + 'CustomSatuanDiv'), i = document.getElementById(prefix + 'CustomSatuan');
@@ -185,19 +145,5 @@ function toggleAddCustomSatuan(selectElement, prefix) {
     if (selectElement.value === '__custom__') { d.style.display = 'block'; i.required = true; }
     else { d.style.display = 'none'; i.required = false; i.value = ''; }
 }
-(function() {
-    const fb = document.querySelectorAll('#historiModal .histori-filter'), si = document.getElementById('histori-search'), items = document.querySelectorAll('#historiModal .histori-item'), vc = document.getElementById('histori-visible-count');
-    function apply() {
-        const f = (document.querySelector('#historiModal .histori-filter.active')||{}).dataset?.filter||'all', q = si ? si.value.toLowerCase() : '';
-        let c = 0; items.forEach(item => { const s = (f==='all'||item.dataset.status===f)&&(!q||item.dataset.search.includes(q)); item.style.display=s?'':'none'; if(s) c++; }); if(vc) vc.textContent=c;
-    }
-    fb.forEach(btn => btn.addEventListener('click', function() {
-        fb.forEach(b => { b.classList.remove('active','btn-primary','btn-success','btn-warning','btn-danger','text-dark'); b.classList.add('btn-outline-'+(b.dataset.filter==='all'?'secondary':b.dataset.filter==='Tambah'?'success':b.dataset.filter==='Edit'?'warning':'danger')); });
-        this.classList.add('active'); this.classList.remove('btn-outline-secondary','btn-outline-success','btn-outline-warning','btn-outline-danger');
-        const f=this.dataset.filter; this.classList.add(f==='all'?'btn-primary':f==='Tambah'?'btn-success':f==='Hapus'?'btn-danger':'btn-warning'); if(f==='Edit') this.classList.add('text-dark');
-        apply();
-    }));
-    if(si) si.addEventListener('input', apply);
-})();
 </script>
 <?= $this->endSection() ?>

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Stok Barang - CV Souvenir Indonesia</title>
+    <title><?= $title ?? 'Laporan Stok Barang' ?> - CV Souvenir Indonesia</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; font-size: 11px; color: #1e293b; padding: 20px; }
@@ -43,7 +43,7 @@
     </div>
 
     <div class="header">
-        <h2>Laporan Data Stok Barang</h2>
+        <h2><?= $title ?? 'Laporan Data Stok Barang' ?></h2>
         <p>CV Souvenir Indonesia &nbsp;|&nbsp; Dicetak: <?= $tanggal ?></p>
     </div>
 
