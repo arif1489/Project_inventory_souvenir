@@ -37,7 +37,7 @@ class Barang_keluar extends BaseController
                 ->findAll(),
             // List available stok entries for selection (exclude stock <= 0 for catat)
             'barang' => $stokModel
-                ->select('stok_barang.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
+                ->select('stok_barang.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
                 ->join('master_data', 'master_data.id_barang = stok_barang.id_barang',           'left')
                 ->join('warna',       'warna.id_warna = stok_barang.id_warna',                   'left')
                 ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = stok_barang.id_jenis_bahan', 'left')
@@ -45,7 +45,7 @@ class Barang_keluar extends BaseController
                 ->findAll(),
             // Pass all stocks (including 0 stock) for edit modal matching
             'all_barang' => $stokModel
-                ->select('stok_barang.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
+                ->select('stok_barang.*, master_data.nama_barang, master_data.kode_barang AS kode_produk, master_data.satuan, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
                 ->join('master_data', 'master_data.id_barang = stok_barang.id_barang',           'left')
                 ->join('warna',       'warna.id_warna = stok_barang.id_warna',                   'left')
                 ->join('jenis_bahan', 'jenis_bahan.id_jenis_bahan = stok_barang.id_jenis_bahan', 'left')
@@ -76,15 +76,6 @@ class Barang_keluar extends BaseController
         [$id_stok, $id_barang, $id_warna, $id_jenis_bahan] = $parts;
 
         $jumlah = (int) $this->request->getPost('jumlah_keluar');
-        $satuan = $this->request->getPost('satuan');
-
-        if ($satuan === '__custom__') {
-            $satuan = $this->request->getPost('custom_satuan');
-        }
-
-        if (!empty($id_barang) && !empty($satuan)) {
-            $masterDataModel->update($id_barang, ['satuan' => $satuan]);
-        }
 
         $db = \Config\Database::connect();
 
@@ -185,15 +176,6 @@ class Barang_keluar extends BaseController
         [$new_id_stok, $new_id_barang, $new_id_warna, $new_id_jenis_bahan] = $parts;
 
         $jumlah = (int) $this->request->getPost('jumlah_keluar');
-        $satuan = $this->request->getPost('satuan');
-
-        if ($satuan === '__custom__') {
-            $satuan = $this->request->getPost('custom_satuan');
-        }
-
-        if (!empty($new_id_barang) && !empty($satuan)) {
-            $masterDataModel->update($new_id_barang, ['satuan' => $satuan]);
-        }
 
         $db = \Config\Database::connect();
 

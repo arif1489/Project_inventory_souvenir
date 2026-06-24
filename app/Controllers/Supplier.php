@@ -30,8 +30,25 @@ class Supplier extends BaseController
             return redirect()->to('/supplier')->with('error', 'Lokasi tidak boleh kosong');
         }
 
+        $id_supplier = $this->request->getPost('id_supplier');
+        if (empty($id_supplier)) {
+            $existing = $supplierModel->select('id_supplier')->findAll();
+            $max_id = 0;
+            foreach ($existing as $row) {
+                $val = intval($row['id_supplier']);
+                if ($val > $max_id) {
+                    $max_id = $val;
+                }
+            }
+            if ($max_id < 101) {
+                $id_supplier = '101';
+            } else {
+                $id_supplier = strval($max_id + 101);
+            }
+        }
+
         $supplierModel->insert([
-            'id_supplier'   => $this->request->getPost('id_supplier'),
+            'id_supplier'   => $id_supplier,
             'kode_supplier' => $this->request->getPost('kode_supplier'),
             'nama_supplier' => $this->request->getPost('nama_supplier'),
             'lokasi'        => strtoupper($lokasiInput)

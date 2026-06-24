@@ -35,16 +35,14 @@
         <div class="table-responsive">
             <table class="table table-striped table-hover datatable align-middle">
                 <thead class="table-light">
-                    <tr><th>No</th><th>Kode/Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th>Supplier</th><th class="text-center">Aksi</th></tr>
+                    <tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th>Supplier</th><th class="text-center">Aksi</th></tr>
                 </thead>
                 <tbody>
                     <?php $no = 1; foreach($keluar as $k): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td>
-                            <span class="badge bg-secondary"><?= $k['kode_produk'] ?? '-' ?></span><br>
-                            <span class="fw-semibold text-primary"><?= $k['nama_barang'] ?? '-' ?></span>
-                        </td>
+                        <td><?= esc($k['kode_produk'] ?? '-') ?></td>
+                        <td class="fw-semibold text-primary"><?= esc($k['nama_barang'] ?? '-') ?></td>
                         <td><?= $k['nama_warna'] ?? '-' ?></td>
                         <td><span class="badge bg-warning text-dark fs-6"><?= $k['jumlah_keluar'] ?></span></td>
                         <td><?= $k['satuan'] ?? 'pcs' ?></td>
@@ -80,22 +78,17 @@
                             $selected = ($b['id_barang'] == $k['id_barang'] && $b['id_warna'] == $k['id_warna'] && $b['id_jenis_bahan'] == $k['id_jenis_bahan']) ? 'selected' : '';
                             if(!$selected && $b['jumlah_stok'] <= 0) continue;
                         ?>
-                            <option value="<?= $val ?>" <?= $selected ?>>[<?= $b['kode_produk'] ?? '' ?>] <?= $b['nama_barang'] ?><?= !empty($b['nama_warna']) ? ' – '.$b['nama_warna'] : '' ?><?= !empty($b['nama_bahan']) ? ' (Bahan: '.$b['nama_bahan'].(!empty($b['warna_bahan']) ? ' ['.$b['warna_bahan'].']' : '').')' : '' ?> (Stok: <?= $b['jumlah_stok'] ?>)</option>
+                            <option value="<?= $val ?>" data-satuan="<?= esc($b['satuan'] ?? 'pcs') ?>" <?= $selected ?>>[<?= $b['kode_produk'] ?? '' ?>] <?= $b['nama_barang'] ?><?= !empty($b['nama_warna']) ? ' – '.$b['nama_warna'] : '' ?><?= !empty($b['nama_bahan']) ? ' (Bahan: '.$b['nama_bahan'].(!empty($b['warna_bahan']) ? ' ['.$b['warna_bahan'].']' : '').')' : '' ?> (Stok: <?= $b['jumlah_stok'] ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="mb-3"><label class="form-label text-dark fw-semibold">Jumlah Keluar</label><input type="number" class="form-control" name="jumlah_keluar" value="<?= $k['jumlah_keluar'] ?>" min="1" required></div>
                 <div class="mb-3">
-                    <label class="form-label text-dark fw-semibold">Satuan</label>
-                    <select name="satuan" class="form-select" id="editSatuanSelect<?= $k['id_keluar'] ?>" onchange="toggleAddCustomSatuan(this, 'edit<?= $k['id_keluar'] ?>')">
-                        <option value="">Pilih Satuan</option>
-                        <?php foreach ($satuan_list as $satuan): ?>
-                            <option value="<?= $satuan ?>" <?= ($satuan == $k['satuan']) ? 'selected' : '' ?>><?= $satuan ?></option>
-                        <?php endforeach; ?>
-                        <option value="__custom__">— Tambah Satuan Baru —</option>
-                    </select>
+                    <label class="form-label text-dark fw-semibold">Jumlah Keluar</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" name="jumlah_keluar" value="<?= $k['jumlah_keluar'] ?>" min="1" required>
+                        <span class="input-group-text bg-light text-muted satuan-label"><?= esc($k['satuan'] ?? 'pcs') ?></span>
+                    </div>
                 </div>
-                <div class="mb-3" id="edit<?= $k['id_keluar'] ?>CustomSatuanDiv" style="display: none;"><label class="form-label text-dark fw-semibold">Satuan Baru</label><input type="text" class="form-control" name="custom_satuan" id="edit<?= $k['id_keluar'] ?>CustomSatuan" placeholder="Masukkan satuan baru"></div>
                 <div class="mb-3"><label class="form-label text-dark fw-semibold">Tanggal Keluar</label><input type="date" class="form-control" name="tgl_keluar" value="<?= date('Y-m-d', strtotime($k['tgl_keluar'])) ?>" required></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button><button type="submit" class="btn btn-primary">Simpan Perubahan</button></div>
@@ -117,20 +110,17 @@
                         <?php foreach($barang as $b): ?>
                             <?php if($b['jumlah_stok'] <= 0) continue; ?>
                             <?php $val = $b['id_stok'].'|'.$b['id_barang'].'|'.$b['id_warna'].'|'.$b['id_jenis_bahan']; ?>
-                            <option value="<?= $val ?>">[<?= $b['kode_produk'] ?? '' ?>] <?= $b['nama_barang'] ?><?= !empty($b['nama_warna']) ? ' – '.$b['nama_warna'] : '' ?><?= !empty($b['nama_bahan']) ? ' (Bahan: '.$b['nama_bahan'].(!empty($b['warna_bahan']) ? ' ['.$b['warna_bahan'].']' : '').')' : '' ?> (Stok: <?= $b['jumlah_stok'] ?>)</option>
+                            <option value="<?= $val ?>" data-satuan="<?= esc($b['satuan'] ?? 'pcs') ?>">[<?= $b['kode_produk'] ?? '' ?>] <?= $b['nama_barang'] ?><?= !empty($b['nama_warna']) ? ' – '.$b['nama_warna'] : '' ?><?= !empty($b['nama_bahan']) ? ' (Bahan: '.$b['nama_bahan'].(!empty($b['warna_bahan']) ? ' ['.$b['warna_bahan'].']' : '').')' : '' ?> (Stok: <?= $b['jumlah_stok'] ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="mb-3"><label class="form-label">Jumlah Keluar</label><input type="number" class="form-control" name="jumlah_keluar" min="1" required></div>
                 <div class="mb-3">
-                    <label class="form-label">Satuan</label>
-                    <select name="satuan" class="form-select" id="keluarSatuanSelect" onchange="toggleAddCustomSatuan(this, 'keluar')">
-                        <option value="">Pilih Satuan</option>
-                        <?php foreach ($satuan_list as $satuan): ?><option value="<?= $satuan ?>"><?= $satuan ?></option><?php endforeach; ?>
-                        <option value="__custom__">— Tambah Satuan Baru —</option>
-                    </select>
+                    <label class="form-label">Jumlah Keluar</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" name="jumlah_keluar" min="1" required>
+                        <span class="input-group-text bg-light text-muted satuan-label">-</span>
+                    </div>
                 </div>
-                <div class="mb-3" id="keluarCustomSatuanDiv" style="display: none;"><label class="form-label">Satuan Baru</label><input type="text" class="form-control" name="custom_satuan" id="keluarCustomSatuan" placeholder="Masukkan satuan baru"></div>
                 <div class="mb-3"><label class="form-label">Tanggal Keluar</label><input type="date" class="form-control" name="tgl_keluar" value="<?= date('Y-m-d') ?>" required></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button><button type="submit" class="btn btn-primary">Simpan</button></div>
@@ -138,12 +128,18 @@
     </div></div>
 </div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
 <script>
-function toggleAddCustomSatuan(selectElement, prefix) {
-    const d = document.getElementById(prefix + 'CustomSatuanDiv'), i = document.getElementById(prefix + 'CustomSatuan');
-    if (!d || !i) return;
-    if (selectElement.value === '__custom__') { d.style.display = 'block'; i.required = true; }
-    else { d.style.display = 'none'; i.required = false; i.value = ''; }
-}
+$(document).ready(function() {
+    // Update satuan label on stock selection change
+    $('select[name="kunci_stok"]').on('change', function() {
+        const selectedOpt = $(this).find('option:selected');
+        const satuan = selectedOpt.data('satuan') || '-';
+        const modal = $(this).closest('.modal');
+        modal.find('.satuan-label').text(satuan);
+    });
+});
 </script>
 <?= $this->endSection() ?>

@@ -37,7 +37,7 @@
                 <div class="table-responsive">
                     <table class="table table-striped table-hover datatable align-middle w-100" id="tabel-detail-stok">
                         <thead class="table-light">
-                            <tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Kategori</th><th>Warna</th><th>Bahan</th><th>Stok</th><th>Terakhir Update</th><th class="text-center">Aksi</th></tr>
+                            <tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Kategori</th><th>Warna</th><th>Jenis Bahan</th><th>Stok</th><th>Terakhir Update</th><th class="text-center">Aksi</th></tr>
                         </thead>
                         <tbody>
                             <?php $no=1; foreach($barang as $b): ?>
@@ -59,7 +59,7 @@
             <div class="tab-pane fade" id="rekap">
                 <div class="table-responsive">
                     <table class="table table-striped table-hover datatable align-middle w-100">
-                        <thead class="table-light"><tr><th>No</th><th>Supplier</th><th>Kode Barang</th><th>Nama Barang</th><th>Warna</th><th>Bahan</th><th>Total Masuk</th><th>Stok Tersedia</th></tr></thead>
+                        <thead class="table-light"><tr><th>No</th><th>Supplier</th><th>Kode Barang</th><th>Nama Barang</th><th>Warna</th><th>Jenis Bahan</th><th>Total Masuk</th><th>Stok Tersedia</th></tr></thead>
                         <tbody>
                             <?php $no=1; foreach($rekap_supplier as $rs): ?>
                             <tr>

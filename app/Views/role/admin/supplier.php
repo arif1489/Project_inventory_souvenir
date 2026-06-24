@@ -10,10 +10,11 @@
 
 <div class="row">
     <div class="col-md-10">
-        <div class="card">
+        <div class="card shadow-sm">
             <div class="card-body">
+
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover datatable align-middle">
+                    <table id="supplierTable" class="table table-striped table-hover datatable align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
@@ -104,21 +105,38 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">ID Supplier</label>
-                        <input type="text" class="form-control" name="id_supplier" placeholder="Contoh: SUP-001" required>
-                    </div>
+                    <input type="hidden" name="id_supplier" value="">
                     <div class="mb-3">
                         <label class="form-label">Kode Supplier</label>
-                        <input type="text" class="form-control" name="kode_supplier" required>
+                        <input type="text" class="form-control" name="kode_supplier" id="add_kode_supplier" list="existing-kode-list" required autocomplete="off">
+                        <datalist id="existing-kode-list">
+                            <?php if(!empty($supplier)): foreach($supplier as $s): ?>
+                                <option value="<?= esc($s['kode_supplier'] ?? '') ?>"><?= esc($s['nama_supplier'] ?? '') ?> (<?= esc($s['lokasi'] ?? '') ?>)</option>
+                            <?php endforeach; endif; ?>
+                        </datalist>
+                        <div id="add-kode-feedback" class="form-text"></div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Nama Supplier</label>
-                        <input type="text" class="form-control" name="nama_supplier" required>
+                        <input type="text" class="form-control" name="nama_supplier" id="add_nama_supplier" list="existing-nama-list" required autocomplete="off">
+                        <datalist id="existing-nama-list">
+                            <?php if(!empty($supplier)): foreach($supplier as $s): ?>
+                                <option value="<?= esc($s['nama_supplier'] ?? '') ?>"><?= esc($s['kode_supplier'] ?? '') ?> (<?= esc($s['lokasi'] ?? '') ?>)</option>
+                            <?php endforeach; endif; ?>
+                        </datalist>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Lokasi</label>
-                        <input type="text" class="form-control" name="lokasi" required>
+                        <input type="text" class="form-control" name="lokasi" id="add_lokasi_supplier" list="existing-lokasi-list" required autocomplete="off">
+                        <datalist id="existing-lokasi-list">
+                            <?php 
+                            if(!empty($supplier)): 
+                                $uniqueLocations = array_unique(array_filter(array_map(function($s) { return $s['lokasi'] ?? ''; }, $supplier)));
+                                foreach($uniqueLocations as $loc): 
+                            ?>
+                                <option value="<?= esc($loc) ?>"></option>
+                            <?php endforeach; endif; ?>
+                        </datalist>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -129,5 +147,38 @@
         </div>
     </div>
 </div>
+<?= $this->endSection() ?>
 
+<?= $this->section('scripts') ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Real-time duplicate check for Kode Supplier in Add Modal
+    const existingSuppliers = <?= json_encode(array_map(function($s) {
+        return [
+            'kode' => $s['kode_supplier'] ?? '',
+            'nama' => $s['nama_supplier'] ?? '',
+            'lokasi' => $s['lokasi'] ?? ''
+        ];
+    }, $supplier ?? [])) ?>;
+
+    const input = document.getElementById('add_kode_supplier');
+    const feedback = document.getElementById('add-kode-feedback');
+
+    if (input) {
+        input.addEventListener('input', function() {
+            const val = this.value.trim().toUpperCase();
+            const match = existingSuppliers.find(s => s.kode.toUpperCase() === val);
+            if (match) {
+                feedback.className = "form-text text-danger mt-1";
+                feedback.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> Kode supplier ini sudah digunakan oleh <strong>' + match.nama + '</strong> (' + match.lokasi + ')';
+                this.setCustomValidity("Kode supplier sudah digunakan");
+            } else {
+                feedback.className = "form-text text-success mt-1";
+                feedback.innerHTML = val ? '<i class="fas fa-check-circle me-1"></i> Kode supplier tersedia' : '';
+                this.setCustomValidity("");
+            }
+        });
+    }
+});
+</script>
 <?= $this->endSection() ?>

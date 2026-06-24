@@ -33,13 +33,14 @@
         <div class="table-responsive">
             <table class="table table-striped table-hover datatable align-middle">
                 <thead class="table-light">
-                    <tr><th>No</th><th>Kode/Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th>Supplier</th></tr>
+                    <tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Warna</th><th>Jumlah</th><th>Satuan</th><th>Tanggal Keluar</th><th>Supplier</th></tr>
                 </thead>
                 <tbody>
                     <?php $no = 1; foreach($keluar as $k): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><span class="badge bg-secondary"><?= $k['kode_produk'] ?? '-' ?></span><br><span class="fw-semibold text-primary"><?= $k['nama_barang'] ?? '-' ?></span></td>
+                        <td><?= esc($k['kode_produk'] ?? '-') ?></td>
+                        <td class="fw-semibold text-primary"><?= esc($k['nama_barang'] ?? '-') ?></td>
                         <td><?= $k['nama_warna'] ?? '-' ?></td>
                         <td><span class="badge bg-warning text-dark fs-6"><?= $k['jumlah_keluar'] ?></span></td>
                         <td><?= $k['satuan'] ?? 'pcs' ?></td>
