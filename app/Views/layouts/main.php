@@ -17,8 +17,13 @@
             --primary: #6366f1;
             --primary-dark: #4f46e5;
             --secondary: #10B981;
-            --dark-sidebar: #0f172a;
-            --dark-sidebar-hover: #1e293b;
+            --dark-sidebar: linear-gradient(180deg, #1d4ed8 0%, #7c3aed 55%, #db2777 100%);
+            --dark-sidebar-hover: rgba(255, 255, 255, 0.1);
+            --sidebar-text: #ffffff;
+            --sidebar-text-muted: #e9d5ff;
+            --sidebar-active-bg: rgba(255, 255, 255, 0.2);
+            --sidebar-active-text: #ffffff;
+            --sidebar-active-shadow: rgba(0, 0, 0, 0.1);
             --light: #f8fafc;
             --slate-300: #cbd5e1;
             --slate-400: #94a3b8;
@@ -34,7 +39,7 @@
             min-width: 280px; 
             max-width: 280px; 
             background: var(--dark-sidebar);
-            color: #fff;
+            color: var(--sidebar-text);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 1000;
             height: 100vh;
@@ -47,8 +52,8 @@
         
         .sidebar-header {
             padding: 2rem 1.5rem;
-            background: var(--dark-sidebar);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
         .sidebar-header h4 {
             font-weight: 800;
@@ -57,10 +62,11 @@
             display: flex;
             align-items: center;
             font-size: 1.25rem;
+            color: var(--sidebar-text);
         }
         .sidebar-header small {
-            color: var(--slate-400);
-            font-weight: 500;
+            color: var(--sidebar-text-muted);
+            font-weight: 600;
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -69,7 +75,7 @@
         #sidebar ul.components { padding: 1.5rem 1rem; flex-grow: 1; overflow-y: auto; }
         
         .nav-label {
-            color: var(--slate-400);
+            color: var(--sidebar-text-muted);
             font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -83,7 +89,7 @@
             font-size: 0.95rem; 
             display: flex;
             align-items: center;
-            color: var(--slate-300);
+            color: var(--sidebar-text);
             text-decoration: none;
             transition: all 0.2s;
             border-radius: 0.6rem;
@@ -93,19 +99,19 @@
             width: 1.5rem;
             font-size: 1.1rem;
             margin-right: 0.75rem;
-            opacity: 0.7;
+            opacity: 0.8;
             transition: all 0.2s;
         }
         #sidebar ul li a:hover { 
-            color: #fff; 
+            color: var(--sidebar-text); 
             background: var(--dark-sidebar-hover);
         }
         #sidebar ul li a:hover i { opacity: 1; transform: scale(1.1); }
         
         #sidebar ul li.active > a { 
-            color: #fff; 
-            background: var(--primary); 
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            color: var(--sidebar-active-text); 
+            background: var(--sidebar-active-bg); 
+            box-shadow: 0 4px 12px var(--sidebar-active-shadow);
             font-weight: 600;
         }
         #sidebar ul li.active > a i { opacity: 1; }
@@ -257,6 +263,20 @@
             text-transform: uppercase;
             letter-spacing: 0.8px;
         }
+        .logout-link {
+            color: #f5c9c9ff !important;
+            transition: all 0.2s ease;
+        }
+        .logout-link i {
+            color: #fca5a5 !important;
+        }
+        .logout-link:hover {
+            color: #fee2e2 !important;
+            background: rgba(248, 113, 113, 0.2) !important;
+        }
+        .logout-link:hover i {
+            color: #d78989ff !important;
+        }
     </style>
 </head>
 <body>
@@ -328,8 +348,8 @@
 
             <span class="nav-label">Logout</span>
             <li>
-                <a href="<?= base_url('auth/logout') ?>" onclick="return confirm('Apakah Anda yakin ingin logout?')">
-                    <i class="fas fa-sign-out-alt me-2 text-danger"></i> <span class="text-danger fw-semibold">Logout</span>
+                <a href="<?= base_url('auth/logout') ?>" class="logout-link" onclick="return confirm('Apakah Anda yakin ingin logout?')">
+                    <i class="fas fa-sign-out-alt me-2"></i> <span class="fw-semibold">Logout</span>
                 </a>
             </li>
         </ul>

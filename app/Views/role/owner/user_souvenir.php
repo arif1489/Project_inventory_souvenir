@@ -35,7 +35,7 @@
                                     <?php elseif($u['role'] == 'admin'): ?>
                                         <span class="badge bg-primary rounded-pill px-3">Admin</span>
                                     <?php else: ?>
-                                        <span class="badge bg-success rounded-pill px-3">Staff Produksi</span>
+                                        <span class="badge bg-success rounded-pill px-3">Produksi</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">
@@ -82,7 +82,7 @@
                                 <option value="owner" selected>Owner</option>
                             <?php else: ?>
                                 <option value="admin" <?= $u['role'] == 'admin' ? 'selected' : '' ?>>Admin</option>
-                                <option value="karyawan" <?= $u['role'] == 'karyawan' ? 'selected' : '' ?>>Karyawan</option>
+                                <option value="produksi" <?= $u['role'] == 'produksi' ? 'selected' : '' ?>>Produksi</option>
                             <?php endif; ?>
                         </select>
                     </div>
@@ -123,7 +123,7 @@
                         <label class="form-label">Role</label>
                         <select class="form-select" name="role" required>
                             <option value="admin">Admin</option>
-                            <option value="karyawan">Karyawan</option>
+                            <option value="produksi">Produksi</option>
                         </select>
                     </div>
                 </div>

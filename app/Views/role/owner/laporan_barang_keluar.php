@@ -6,9 +6,14 @@
         <small class="text-muted">Laporan untuk Owner - View Only</small>
     </div>
 </div>
+
 <div class="card">
     <div class="card-body">
-        <div class="d-flex justify-content-end mb-3">
+        <div class="d-flex justify-content-end mb-3 gap-2">
+            <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#historiModal">
+                <i class="fas fa-history me-1"></i> Histori Keluar
+                <span class="badge bg-secondary ms-1"><?= !empty($histori) ? count($histori) : 0 ?></span>
+            </button>
             <div class="dropdown">
                 <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fas fa-file-export me-1"></i> Export Laporan Barang Keluar
@@ -54,5 +59,121 @@
     </div>
 </div>
 
+<!-- Modal Histori Barang Keluar -->
+<div class="modal fade" id="historiModal" tabindex="-1" aria-labelledby="historiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header" style="background:linear-gradient(135deg,#facc15 0%,#eab308 100%);">
+                <div>
+                    <h5 class="modal-title fw-bold text-dark" id="historiModalLabel"><i class="fas fa-history me-2"></i>Histori Barang Keluar</h5>
+                    <small class="text-dark opacity-75">Seluruh riwayat pencatatan barang keluar</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="p-3 border-bottom bg-light d-flex flex-wrap gap-2 align-items-center">
+                    <span class="fw-semibold text-muted me-2"><i class="fas fa-filter me-1"></i>Filter Bulan:</span>
+                    <button class="btn btn-sm btn-primary filter-month active" data-month="all">Semua</button>
+                    <?php 
+                    $months = [];
+                    if (!empty($histori)) {
+                        foreach ($histori as $h) {
+                            $time = strtotime($h['created_at']);
+                            $ym = date('Y-m', $time);
+                            $monthNum = (int)date('m', $time);
+                            $year = date('Y', $time);
+                            $bulanIndo = [
+                                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni',
+                                7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                            ];
+                            $months[$ym] = $bulanIndo[$monthNum] . ' ' . $year;
+                        }
+                        krsort($months);
+                    }
+                    foreach ($months as $ym => $name):
+                    ?>
+                        <button class="btn btn-sm btn-outline-secondary filter-month" data-month="<?= $ym ?>"><?= $name ?></button>
+                    <?php endforeach; ?>
+                    <div class="ms-auto"><input type="text" class="form-control form-control-sm" id="histori-search" placeholder="Cari histori..." style="width:200px;"></div>
+                </div>
+                <div class="p-3 bg-light" id="histori-list" style="max-height: 400px; overflow-y: auto;">
+                    <?php if (empty($histori)): ?>
+                        <div class="text-center text-muted py-5"><i class="fas fa-inbox fa-3x mb-3 opacity-50"></i><p>Belum ada histori aktivitas</p></div>
+                    <?php else: foreach ($histori as $h): ?>
+                        <div class="histori-item border rounded-3 p-3 mb-3 bg-white position-relative shadow-sm" data-month="<?= date('Y-m', strtotime($h['created_at'])) ?>" data-search="<?= strtolower(esc($h['detail'] . ' ' . $h['nama_user'])) ?>">
+                            <div style="position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:<?= $h['aksi'] === 'Tambah' ? '#10b981' : ($h['aksi'] === 'Edit' ? '#f59e0b' : '#ef4444') ?>;">&nbsp;</div>
+                            <div class="ps-2">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <span class="fw-semibold text-dark" style="font-size:0.95rem;"><?= esc($h['detail']) ?></span>
+                                    </div>
+                                    <div>
+                                        <?php if ($h['aksi'] === 'Tambah'): ?>
+                                            <span class="badge bg-success"><i class="fas fa-plus-circle me-1"></i>Tambah</span>
+                                        <?php elseif ($h['aksi'] === 'Edit'): ?>
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-edit me-1"></i>Edit</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-danger"><i class="fas fa-trash me-1"></i>Hapus</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="mt-2 d-flex flex-wrap gap-3">
+                                    <small class="text-muted"><i class="fas fa-user me-1"></i><?= esc($h['nama_user']) ?></small>
+                                    <small class="text-muted"><i class="fas fa-calendar me-1"></i><?= date('d M Y H:i:s', strtotime($h['created_at'])) ?></small>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; endif; ?>
+                </div>
+            </div>
+            <div class="modal-footer border-top bg-light">
+                <small class="text-muted me-auto">Menampilkan <strong id="histori-visible-count"><?= !empty($histori) ? count($histori) : 0 ?></strong> dari total <strong><?= !empty($histori) ? count($histori) : 0 ?></strong> entri histori</small>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+$(document).ready(function() {
+    // History filtering
+    const fb = document.querySelectorAll('.filter-month');
+    const si = document.getElementById('histori-search');
+    const items = document.querySelectorAll('.histori-item');
+    const vc = document.getElementById('histori-visible-count');
+    
+    function apply() {
+        const activeBtn = document.querySelector('.filter-month.active');
+        const m = activeBtn ? activeBtn.dataset.month : 'all';
+        const q = si ? si.value.toLowerCase() : '';
+        let c = 0;
+        items.forEach(i => {
+            const matchesMonth = (m === 'all' || i.dataset.month === m);
+            const matchesQuery = (!q || i.dataset.search.includes(q));
+            const isVisible = matchesMonth && matchesQuery;
+            i.style.display = isVisible ? '' : 'none';
+            if (isVisible) c++;
+        });
+        if (vc) vc.textContent = c;
+    }
+    
+    fb.forEach(btn => btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        fb.forEach(b => {
+            b.classList.remove('active', 'btn-primary');
+            b.classList.add('btn-outline-secondary');
+        });
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('active', 'btn-primary');
+        apply();
+    }));
+    
+    if (si) {
+        si.addEventListener('input', apply);
+    }
+});
+</script>
 <?= $this->endSection() ?>

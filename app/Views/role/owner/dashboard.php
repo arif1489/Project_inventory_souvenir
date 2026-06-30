@@ -5,16 +5,48 @@
     <h1 class="h2 fw-bold text-dark w-100">Dashboard</h1>
 </div>
 
+<!-- Formula Perhitungan Stok Bulan -->
+<h5 class="fw-bold mb-3 text-dark"><i class="fas fa-calculator text-primary me-2"></i>Perhitungan Stok Bulan <?= $nama_bulan ?></h5>
 <div class="row g-4 mb-5">
     <div class="col-xl-3 col-md-6">
-        <a href="<?= base_url('barang') ?>" class="text-decoration-none">
+        <div class="stat-card" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%);">
+            <h4>Stok Awal (<?= $nama_bulan ?>)</h4>
+            <h2><?= number_format($stok_awal_bulan, 0, ',', '.') ?></h2>
+            <i class="fas fa-box-open stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <a href="<?= base_url('barang_masuk') ?>" class="text-decoration-none">
             <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                <h4>Total Keseluruhan Stok</h4>
-                <h2><?= number_format($total_barang, 0, ',', '.') ?></h2>
-                <i class="fas fa-cubes stat-icon"></i>
+                <h4>+ Barang Masuk (<?= $nama_bulan ?>)</h4>
+                <h2><?= number_format($barang_masuk_bulan, 0, ',', '.') ?></h2>
+                <i class="fas fa-plus-circle stat-icon"></i>
             </div>
         </a>
     </div>
+    <div class="col-xl-3 col-md-6">
+        <a href="<?= base_url('barang_keluar') ?>" class="text-decoration-none">
+            <div class="stat-card" style="background: linear-gradient(135deg, #facc15 0%, #eab308 100%);">
+                <h4>- Barang Keluar (<?= $nama_bulan ?>)</h4>
+                <h2><?= number_format($barang_keluar_bulan, 0, ',', '.') ?></h2>
+                <i class="fas fa-minus-circle stat-icon"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <a href="<?= base_url('barang') ?>" class="text-decoration-none">
+            <div class="stat-card" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
+                <h4>= Stok Tersedia (<?= $nama_bulan ?>)</h4>
+                <h2><?= number_format($stok_tersedia_bulan, 0, ',', '.') ?></h2>
+                <i class="fas fa-warehouse stat-icon"></i>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Informasi & Statistik Lainnya -->
+<h5 class="fw-bold mb-3 text-dark"><i class="fas fa-chart-pie text-primary me-2"></i>Informasi & Statistik Lainnya</h5>
+<div class="row g-4 mb-5">
     <div class="col-xl-3 col-md-6">
         <a href="<?= base_url('barang') ?>" class="text-decoration-none">
             <div class="stat-card" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
@@ -43,24 +75,6 @@
         </a>
     </div>
     <div class="col-xl-3 col-md-6">
-        <a href="<?= base_url('barang_masuk') ?>" class="text-decoration-none">
-            <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                <h4>Barang Masuk</h4>
-                <h2><?= number_format($total_masuk, 0, ',', '.') ?></h2>
-                <i class="fas fa-arrow-trend-up stat-icon"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-xl-3 col-md-6">
-        <a href="<?= base_url('barang_keluar') ?>" class="text-decoration-none">
-            <div class="stat-card" style="background: linear-gradient(135deg, #facc15 0%, #eab308 100%);">
-                <h4>Barang Keluar</h4>
-                <h2><?= number_format($total_keluar, 0, ',', '.') ?></h2>
-                <i class="fas fa-arrow-trend-down stat-icon"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-xl-3 col-md-6">
         <a href="<?= base_url('user') ?>" class="text-decoration-none">
             <div class="stat-card" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
                 <h4>Total User</h4>
@@ -71,7 +85,7 @@
     </div>
     <div class="col-xl-3 col-md-6">
         <a href="<?= base_url('permintaan') ?>" class="text-decoration-none">
-            <div class="stat-card" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+            <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
                 <h4>Permintaan Menunggu Persetujuan</h4>
                 <h2><?= number_format($permintaan_menunggu, 0, ',', '.') ?></h2>
                 <i class="fas fa-clipboard-list stat-icon"></i>

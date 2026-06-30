@@ -18,7 +18,7 @@ class Permintaan_barang extends BaseController
         $isOwnerReport = ($role == 'owner');
 
         // Query data permintaan, joining jenis_bahan table
-        if ($role == 'karyawan') {
+        if ($role == 'produksi') {
             $dataPermintaan = $permintaanModel->select('permintaan_barang.*, master_data.nama_barang, user_souvenir.nama_user, user_souvenir.role as user_role, warna.nama_warna, jenis_bahan.nama_bahan, jenis_bahan.warna_bahan')
                 ->join('master_data', 'master_data.id_barang = permintaan_barang.id_barang', 'left')
                 ->join('user_souvenir', 'user_souvenir.id_user = permintaan_barang.id_user', 'left')
@@ -86,7 +86,8 @@ class Permintaan_barang extends BaseController
         $view = match($role) {
             'admin'    => 'role/admin/permintaan_barang',
             'owner'    => 'role/owner/permintaan_barang',
-            default    => 'role/karyawan/permintaan_barang',
+            'produksi' => 'role/produksi/permintaan_barang',
+            default    => 'role/produksi/permintaan_barang',
         };
         return view($view, $data);
     }
@@ -138,7 +139,7 @@ class Permintaan_barang extends BaseController
 
     public function update_status($id)
     {
-        if (session()->get('role') == 'karyawan') {
+        if (session()->get('role') == 'produksi') {
             return redirect()->back()->with('error', 'Akses ditolak');
         }
 
@@ -192,7 +193,7 @@ class Permintaan_barang extends BaseController
 
         $satuan = $stok_item['satuan'] ?: 'pcs';
 
-        if ($role == 'karyawan') {
+        if ($role == 'produksi') {
             if ($perm['id_user'] != session()->get('id_user') || $perm['status'] != 'Menunggu') {
                 return redirect()->back()->with('error', 'Akses ditolak atau permintaan sudah diproses');
             }
@@ -228,7 +229,7 @@ class Permintaan_barang extends BaseController
         $permintaanModel = new Permintaan_barangModel();
         $perm = $permintaanModel->find($id);
 
-        if (session()->get('role') == 'karyawan') {
+        if (session()->get('role') == 'produksi') {
             if ($perm['id_user'] != session()->get('id_user') || $perm['status'] != 'Menunggu') {
                 return redirect()->back()->with('error', 'Tidak bisa menghapus permintaan yang sudah diproses atau bukan milik Anda');
             }

@@ -13,7 +13,7 @@ class Stok_barang extends BaseController
 {
     public function index()
     {
-        if (session()->get('role') == 'karyawan') {
+        if (session()->get('role') == 'produksi') {
             return redirect()->to('/dashboard')->with('error', 'Akses ditolak');
         }
 

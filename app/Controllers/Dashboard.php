@@ -61,11 +61,30 @@ class Dashboard extends BaseController
         $perc_menipis = $totalCount ? round(($menipis / $totalCount) * 100, 1) : 0;
         $perc_aman = $totalCount ? round(($aman / $totalCount) * 100, 1) : 0;
 
+        $bulanIndo = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni',
+            7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+        $namaBulan = $bulanIndo[(int)date('m')];
+
+        $currentMonthStart = date('Y-m-01 00:00:00');
+        $currentMonthEnd = date('Y-m-t 23:59:59');
+
+        $barangMasukBulan = $masukModel->where('tgl_masuk >=', $currentMonthStart)->where('tgl_masuk <=', $currentMonthEnd)->selectSum('jumlah_masuk')->first()['jumlah_masuk'] ?? 0;
+        $barangKeluarBulan = $keluarModel->where('tgl_keluar >=', $currentMonthStart)->where('tgl_keluar <=', $currentMonthEnd)->selectSum('jumlah_keluar')->first()['jumlah_keluar'] ?? 0;
+        $stokTersediaBulan = $stokModel->selectSum('jumlah_stok')->first()['jumlah_stok'] ?? 0;
+        $stokAwalBulan = $stokTersediaBulan - $barangMasukBulan + $barangKeluarBulan;
+
         $data = [
             'title' => 'Dashboard',
             'total_barang'  => $stokModel->selectSum('jumlah_stok')->first()['jumlah_stok'] ?? 0,
             'total_masuk'   => $masukModel->selectSum('jumlah_masuk')->first()['jumlah_masuk'] ?? 0,
             'total_keluar'  => $keluarModel->selectSum('jumlah_keluar')->first()['jumlah_keluar'] ?? 0,
+            'nama_bulan'    => $namaBulan,
+            'barang_masuk_bulan' => (int)$barangMasukBulan,
+            'barang_keluar_bulan' => (int)$barangKeluarBulan,
+            'stok_tersedia_bulan' => (int)$stokTersediaBulan,
+            'stok_awal_bulan'    => (int)$stokAwalBulan,
             'total_user'    => $userModel->countAllResults(),
             'permintaan_menunggu' => $permintaanModel->where('status', 'Menunggu')->countAllResults(),
             'barang' => $barangList,
@@ -123,7 +142,8 @@ class Dashboard extends BaseController
         $view = match($role) {
             'admin'    => 'role/admin/dashboard',
             'owner'    => 'role/owner/dashboard',
-            default    => 'role/karyawan/dashboard',
+            'produksi' => 'role/produksi/dashboard',
+            default    => 'role/produksi/dashboard',
         };
         return view($view, $data);
     }
