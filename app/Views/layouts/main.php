@@ -17,13 +17,13 @@
             --primary: #6366f1;
             --primary-dark: #4f46e5;
             --secondary: #10B981;
-            --dark-sidebar: linear-gradient(180deg, #1d4ed8 0%, #7c3aed 55%, #db2777 100%);
-            --dark-sidebar-hover: rgba(255, 255, 255, 0.1);
-            --sidebar-text: #ffffff;
-            --sidebar-text-muted: #e9d5ff;
-            --sidebar-active-bg: rgba(255, 255, 255, 0.2);
-            --sidebar-active-text: #ffffff;
-            --sidebar-active-shadow: rgba(0, 0, 0, 0.1);
+            --dark-sidebar: #ffb3b3;
+            --dark-sidebar-hover: rgba(0, 0, 0, 0.05);
+            --sidebar-text: #000000;
+            --sidebar-text-muted: #4b5563;
+            --sidebar-active-bg: rgba(0, 0, 0, 0.08);
+            --sidebar-active-text: #000000;
+            --sidebar-active-shadow: rgba(0, 0, 0, 0.03);
             --light: #f8fafc;
             --slate-300: #cbd5e1;
             --slate-400: #94a3b8;
@@ -53,7 +53,7 @@
         .sidebar-header {
             padding: 2rem 1.5rem;
             background: transparent;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
         }
         .sidebar-header h4 {
             font-weight: 800;
@@ -142,7 +142,7 @@
         .modal-footer { border-top: 1px solid var(--light); }
 
         /* Dashboard Styles */
-        .card-title { font-weight: 700; color: var(--dark-sidebar); letter-spacing: -0.2px; }
+        .card-title { font-weight: 700; color: #1e293b; letter-spacing: -0.2px; }
         .stat-card {
             border-radius: 1.25rem;
             color: white;
@@ -263,19 +263,22 @@
             text-transform: uppercase;
             letter-spacing: 0.8px;
         }
-        .logout-link {
-            color: #f5c9c9ff !important;
+         .logout-link {
+            color: #ffffff !important;
+            background: #e51919 !important;
             transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(229, 25, 25, 0.2);
         }
         .logout-link i {
-            color: #fca5a5 !important;
+            color: #ffffff !important;
         }
         .logout-link:hover {
-            color: #fee2e2 !important;
-            background: rgba(248, 113, 113, 0.2) !important;
+            color: #ffffff !important;
+            background: #b91c1c !important;
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
         }
         .logout-link:hover i {
-            color: #d78989ff !important;
+            color: #ffffff !important;
         }
     </style>
 </head>
